@@ -1,5 +1,3 @@
--- Run once in Supabase: SQL Editor -> New query -> paste -> Run
-
 -- One row per tournament snapshot, private to the signed-in user
 create table if not exists public.backups (
   id         uuid primary key default gen_random_uuid(),
@@ -13,6 +11,7 @@ create table if not exists public.backups (
 
 alter table public.backups enable row level security;
 
+drop policy if exists "own backups" on public.backups;
 create policy "own backups" on public.backups
   for all to authenticated
   using (user_id = auth.uid())

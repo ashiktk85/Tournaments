@@ -1,0 +1,2 @@
+# Minimal Supabase CLI config. Schema changes live in supabase/migrations/.
+project_id = "tournaments"
