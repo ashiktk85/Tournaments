@@ -38,4 +38,4 @@ jobs:
       - if: steps.check.outputs.ready == 'true'
         run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
       - if: steps.check.outputs.ready == 'true'
-        run: supabase db push --remote
+        run: supabase db push --remote --yes
