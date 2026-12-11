@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Logo from './Logo'
+import { isViewer } from '../lib/db'
 import MatchEntry from './MatchEntry'
 import { clearResult, loadDraft, saveDraft, type Draft } from '../lib/results'
 import type { Match, Team } from '../lib/types'
@@ -66,7 +67,7 @@ export function RoundList({ matches, teams, byId, onEdit }: {
         </div>
         <ul className="space-y-2">
           {inRound.map((m) => (
-            <li key={m.id}><MatchRow m={m} home={byId.get(m.homeId!)} away={byId.get(m.awayId!)} onClick={() => onEdit(m)} /></li>
+            <li key={m.id}><MatchRow m={m} home={byId.get(m.homeId!)} away={byId.get(m.awayId!)} onClick={() => !isViewer && onEdit(m)} /></li>
           ))}
         </ul>
       </section>

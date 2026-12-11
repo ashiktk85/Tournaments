@@ -103,43 +103,69 @@ export async function importFile(file: File): Promise<number> {
   return j.tournaments.length
 }
 
-// ---------- cloud (Supabase) ----------
+// ---------- cloud (Supabase, no login: owner key + public share links) ----------
 
-const DIRTY = 'dirty', LAST = 'lastBackup'
+const DIRTY = 'dirty', LAST = 'lastBackup', KEY = 'ownerKey'
 export const markDirty = () => localStorage.setItem(DIRTY, '1')
 export const isDirty = () => localStorage.getItem(DIRTY) === '1'
 export const lastBackup = () => localStorage.getItem(LAST)
+export const getOwnerKey = () => localStorage.getItem(KEY)
+export const setOwnerKey = (k: string) => localStorage.setItem(KEY, k)
+export const clearOwnerKey = () => localStorage.removeItem(KEY)
+
+export const shareLink = (cloudId: string) => `${location.origin}${location.pathname}#/s/${cloudId}`
+
+function need() {
+  if (!supabase) throw new Error('Cloud is not configured')
+  const key = getOwnerKey()
+  if (!key) throw new Error('Set your private key first')
+  return { sb: supabase, key }
+}
+
+async function publish(s: Snapshot) {
+  const { sb, key } = need()
+  const { error } = await sb.rpc('publish_share', { p_share: s.tournament.cloudId, p_token: key, p_name: s.tournament.name, p_data: s })
+  if (error) throw new Error(error.message)
+}
+
+/** Publish one tournament; returns its public read-only link. */
+export async function publishTournament(tid: number): Promise<string> {
+  const s = await snapshot(tid)
+  await publish(s)
+  return shareLink(s.tournament.cloudId!)
+}
 
 export async function cloudBackupAll(): Promise<number> {
-  if (!supabase) throw new Error('Cloud is not configured')
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session) throw new Error('Sign in first')
   const all = await snapshotAll()
-  for (const s of all) {
-    const { error } = await supabase.from('backups').upsert(
-      { user_id: session.user.id, key: s.tournament.cloudId, name: s.tournament.name, data: s, updated_at: new Date().toISOString() },
-      { onConflict: 'user_id,key' },
-    )
-    if (error) throw error
-  }
+  for (const s of all) await publish(s)
   localStorage.removeItem(DIRTY)
   localStorage.setItem(LAST, new Date().toISOString())
   return all.length
 }
 
 export async function cloudRestoreAll(): Promise<number> {
-  if (!supabase) throw new Error('Cloud is not configured')
-  const { data, error } = await supabase.from('backups').select('data')
-  if (error) throw error
-  for (const row of data ?? []) await restore(row.data as Snapshot)
+  const { sb, key } = need()
+  const { data, error } = await sb.rpc('list_shares', { p_token: key })
+  if (error) throw new Error(error.message)
+  for (const row of (data ?? []) as { data: Snapshot }[]) await restore(row.data)
   return data?.length ?? 0
 }
 
 /** Delete a tournament here and its cloud copy (best effort). */
 export async function removeEverywhere(t: Tournament) {
   await deleteTournament(t.id!)
-  if (supabase && t.cloudId) {
-    const { data: { session } } = await supabase.auth.getSession()
-    if (session) await supabase.from('backups').delete().eq('key', t.cloudId)
-  }
+  const key = getOwnerKey()
+  if (supabase && key && t.cloudId) await supabase.rpc('delete_share', { p_share: t.cloudId, p_token: key })
+}
+
+/** Viewer: load a shared tournament into the throwaway database. Returns its local id and version stamp. */
+export async function loadShared(shareId: string, prevStamp?: string): Promise<{ id: number; stamp: string } | null> {
+  if (!supabase) throw new Error('Cloud is not configured')
+  const { data, error } = await supabase.rpc('get_share', { p_share: shareId })
+  if (error) throw new Error(error.message)
+  const row = (data as { data: Snapshot; updated_at: string }[] | null)?.[0]
+  if (!row) throw new Error('This link does not exist (or was deleted).')
+  if (prevStamp && prevStamp === row.updated_at) return null
+  await Promise.all(db.tables.map((t) => t.clear()))
+  return { id: await restore(row.data), stamp: row.updated_at }
 }

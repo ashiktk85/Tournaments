@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../lib/db'
+import { db, isViewer } from '../lib/db'
 import { shuffled } from '../lib/bracket'
 import { generateLeague } from '../lib/fixtures'
 import { computeTable } from '../lib/standings'
@@ -71,6 +71,7 @@ export default function GroupsScreen({ tournament }: { tournament: Tournament })
   const done = matches.filter((m) => m.homeScore !== undefined).length
   const ungrouped = drawn && teams.some((t) => !t.group)
 
+  if (isViewer && !drawn) return <p className="mt-12 text-center text-muted">The groups haven't been drawn yet.</p>
   if (!drawn || n < 4) {
     return (
       <div>
@@ -97,14 +98,14 @@ export default function GroupsScreen({ tournament }: { tournament: Tournament })
     <div>
       <div className="mb-4 flex items-center justify-between">
         <div className="text-sm text-muted">{done}/{matches.length} played</div>
-        <button className="rounded-full border border-line px-4 py-2 text-xs font-medium uppercase text-muted" onClick={() => { if (confirm('Go back to group setup and redraw?')) db.transaction('rw', db.matches, db.goals, db.teams, async () => {
+        {!isViewer && <button className="rounded-full border border-line px-4 py-2 text-xs font-medium uppercase text-muted" onClick={() => { if (confirm('Go back to group setup and redraw?')) db.transaction('rw', db.matches, db.goals, db.teams, async () => {
           const old = await db.matches.where('tournamentId').equals(tid).primaryKeys()
           await db.goals.where('matchId').anyOf(old).delete()
           await db.matches.where('tournamentId').equals(tid).delete()
           await db.teams.where('tournamentId').equals(tid).modify({ group: undefined })
-        }) }}>Redraw</button>
+        }) }}>Redraw</button>}
       </div>
-      {ungrouped && <p className="mb-3 rounded-xl border border-bad p-3 text-sm text-bad">A team was added after the draw. Tap Redraw to include it.</p>}
+      {!isViewer && ungrouped && <p className="mb-3 rounded-xl border border-bad p-3 text-sm text-bad">A team was added after the draw. Tap Redraw to include it.</p>}
 
       <div className="mb-4 flex gap-2 overflow-x-auto">
         {letters.map((L) => (

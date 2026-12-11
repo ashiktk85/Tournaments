@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, requestPersistence } from './lib/db'
+import { db, isViewer, requestPersistence } from './lib/db'
 import { applyTheme, getTheme, type Theme } from './lib/theme'
 import TournamentList from './screens/TournamentList'
 import TeamsScreen from './screens/TeamsScreen'
@@ -10,10 +10,32 @@ import KnockoutScreen from './screens/KnockoutScreen'
 import ScorersScreen from './screens/ScorersScreen'
 import GroupsScreen from './screens/GroupsScreen'
 import BackupScreen from './screens/BackupScreen'
-import { cloudBackupAll, isDirty } from './lib/backup'
+import { cloudBackupAll, getOwnerKey, isDirty } from './lib/backup'
+import ShareSheet from './components/ShareSheet'
+import ViewerScreen from './screens/ViewerScreen'
 import { supabase } from './lib/supabase'
 
 export default function App() {
+  return isViewer ? <ViewerShell /> : <Manager />
+}
+
+function ViewerShell() {
+  const [theme, setTheme] = useState<Theme>(getTheme())
+  useEffect(() => { applyTheme(theme) }, [theme])
+  return (
+    <div className="mx-auto max-w-xl p-4">
+      <header className="mb-5 flex items-center justify-between">
+        <div className="title text-2xl">⚽ Live</div>
+        <button onClick={() => setTheme(theme === 'ucl' ? 'pl' : 'ucl')} className="rounded-full border border-line px-3 py-1 text-xs uppercase text-muted">
+          {theme === 'ucl' ? 'Champions' : 'Premier'}
+        </button>
+      </header>
+      <ViewerScreen />
+    </div>
+  )
+}
+
+function Manager() {
   const [openId, setOpenId] = useState<number | null>(null)
   const [theme, setTheme] = useState<Theme>(getTheme())
   const [showBackup, setShowBackup] = useState(false)
@@ -21,9 +43,8 @@ export default function App() {
   // back up changes when the app goes to the background
   useEffect(() => {
     const onHide = async () => {
-      if (document.visibilityState !== 'hidden' || !supabase || !isDirty()) return
-      const { data } = await supabase.auth.getSession()
-      if (data.session) cloudBackupAll().catch(() => {})
+      if (document.visibilityState !== 'hidden' || !supabase || !isDirty() || !getOwnerKey()) return
+      cloudBackupAll().catch(() => {})
     }
     document.addEventListener('visibilitychange', onHide)
     return () => document.removeEventListener('visibilitychange', onHide)
@@ -52,16 +73,28 @@ export default function App() {
 
 type Tab = 'Teams' | 'Groups' | 'Fixtures' | 'Bracket' | 'Table' | 'Scorers'
 
-function TournamentHome({ id }: { id: number }) {
+export function TournamentHome({ id }: { id: number }) {
   const t = useLiveQuery(() => db.tournaments.get(id), [id])
-  const [tab, setTab] = useState<Tab>('Teams')
-  const tabs: Tab[] = t?.mode === 'knockout' ? ['Teams', 'Bracket', 'Scorers']
+  const [tabSel, setTab] = useState<Tab | null>(null)
+  const [sharing, setSharing] = useState(false)
+  const all: Tab[] = t?.mode === 'knockout' ? ['Teams', 'Bracket', 'Scorers']
     : t?.mode === 'leagueko' ? ['Teams', 'Fixtures', 'Table', 'Bracket', 'Scorers']
     : t?.mode === 'groups' ? ['Teams', 'Groups', 'Bracket', 'Scorers']
     : ['Teams', 'Fixtures', 'Table', 'Scorers']
+  // viewers get the results first and no team editor
+  const viewer: Tab[] = t?.mode === 'knockout' ? ['Bracket', 'Scorers']
+    : t?.mode === 'leagueko' ? ['Table', 'Fixtures', 'Bracket', 'Scorers']
+    : t?.mode === 'groups' ? ['Groups', 'Bracket', 'Scorers']
+    : ['Table', 'Fixtures', 'Scorers']
+  const tabs = isViewer ? viewer : all
+  const tab: Tab = tabSel && tabs.includes(tabSel) ? tabSel : tabs[0]
   return (
     <div>
-      <h1 className="title mb-4 text-2xl">{t?.name}</h1>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="title text-2xl">{t?.name}</h1>
+        {!isViewer && <button className="btn shrink-0 text-sm" onClick={() => setSharing(true)}>Share</button>}
+      </div>
+      {sharing && <ShareSheet tid={id} onClose={() => setSharing(false)} />}
       <nav className="mb-5 flex rounded-full border border-line bg-card p-1">
         {tabs.map((x) => (
           <button key={x} onClick={() => setTab(x)}

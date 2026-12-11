@@ -1,23 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
-import type { Session } from '@supabase/supabase-js'
+import { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { cloudBackupAll, cloudRestoreAll, exportFile, importFile, lastBackup } from '../lib/backup'
+import {
+  clearOwnerKey, cloudBackupAll, cloudRestoreAll, exportFile, getOwnerKey, importFile, lastBackup, setOwnerKey,
+} from '../lib/backup'
+
+export function KeyForm({ onSaved }: { onSaved: () => void }) {
+  const [k, setK] = useState('')
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-muted">
+        Choose a private key (6+ characters). It protects your cloud copy and share links from edits by anyone else.
+        You need the same key to restore on a new phone, so write it down.
+      </p>
+      <input className="input" type="password" autoComplete="off" placeholder="Your private key" value={k} onChange={(e) => setK(e.target.value)} />
+      <button className="btn w-full" disabled={k.length < 6} onClick={() => { setOwnerKey(k); onSaved() }}>Save key</button>
+    </div>
+  )
+}
 
 export default function BackupScreen({ onClose }: { onClose: () => void }) {
-  const [session, setSession] = useState<Session | null>(null)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [hasKey, setHasKey] = useState(!!getOwnerKey())
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [last, setLast] = useState(lastBackup())
   const fileRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (!supabase) return
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
-    return () => data.subscription.unsubscribe()
-  }, [])
 
   async function run(label: string, fn: () => Promise<string>) {
     setBusy(true); setMsg(null)
@@ -46,28 +52,20 @@ export default function BackupScreen({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className={section}>
-          <div className="title text-sm">Cloud backup</div>
-          {!supabase ? <p className="text-xs text-muted">Cloud isn't configured in this build.</p> : !session ? (
-            <>
-              <input className="input" type="email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-              <input className="input" type="password" autoComplete="current-password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
-              <button className="btn w-full" disabled={busy || !email || !password}
-                onClick={() => run('Sign in', async () => {
-                  const { error } = await supabase!.auth.signInWithPassword({ email, password })
-                  if (error) throw error
-                  return 'Signed in.'
-                })}>Sign in</button>
-            </>
+          <div className="title text-sm">Cloud copy</div>
+          {!supabase ? <p className="text-xs text-muted">Cloud isn't configured in this build.</p> : !hasKey ? (
+            <KeyForm onSaved={() => setHasKey(true)} />
           ) : (
             <>
-              <p className="text-xs text-muted">Signed in as {session.user.email}{last ? ` · last backup ${new Date(last).toLocaleString()}` : ''}</p>
-              <p className="text-xs text-muted">Changes are also backed up automatically when you leave the app.</p>
+              <p className="text-xs text-muted">
+                {last ? `Last backup ${new Date(last).toLocaleString()}. ` : ''}Changes are also saved automatically when you leave the app.
+              </p>
               <button className="btn w-full" disabled={busy} onClick={() => run('Backup', async () => `Backed up ${await cloudBackupAll()} tournament(s).`)}>Back up now</button>
               <button className={ghost} disabled={busy} onClick={() => {
-                if (confirm('Restore from the cloud? Tournaments with the same backup are replaced by the cloud version.'))
+                if (confirm('Restore from the cloud? Tournaments already here with the same backup are replaced by the cloud version.'))
                   run('Restore', async () => `Restored ${await cloudRestoreAll()} tournament(s).`)
               }}>Restore from cloud</button>
-              <button className="w-full text-sm text-muted" onClick={() => supabase!.auth.signOut()}>Sign out</button>
+              <button className="w-full text-sm text-muted" onClick={() => { if (confirm('Forget the key on this phone? You will need to type it again.')) { clearOwnerKey(); setHasKey(false) } }}>Forget key on this phone</button>
             </>
           )}
         </div>

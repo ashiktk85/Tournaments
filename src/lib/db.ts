@@ -8,8 +8,8 @@ class AppDB extends Dexie {
   matches!: Table<Match, number>
   goals!: Table<Goal, number>
 
-  constructor() {
-    super('tournament-manager')
+  constructor(name: string) {
+    super(name)
     this.version(1).stores({
       tournaments: '++id, status, createdAt',
       teams: '++id, tournamentId',
@@ -20,10 +20,13 @@ class AppDB extends Dexie {
   }
 }
 
-export const db = new AppDB()
+// Opened via a share link (#/s/<id>)? Use a throwaway database so the owner's data is never touched.
+export const isViewer = location.hash.startsWith('#/s/')
+export const db = new AppDB(isViewer ? 'tournament-viewer' : 'tournament-manager')
 
 // remember that something changed since the last cloud backup
 for (const t of [db.tournaments, db.teams, db.players, db.matches, db.goals]) {
+  if (isViewer) continue
   t.hook('creating', () => { localStorage.setItem('dirty', '1') })
   t.hook('updating', () => { localStorage.setItem('dirty', '1') })
   t.hook('deleting', () => { localStorage.setItem('dirty', '1') })

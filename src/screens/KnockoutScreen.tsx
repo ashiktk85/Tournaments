@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../lib/db'
+import { db, isViewer } from '../lib/db'
 import { generateKnockout, generateFromGroups, generateSeeded, roundCount, bracketSize, roundName, syncBracket, tieResult } from '../lib/bracket'
 import { computeTable } from '../lib/standings'
 import { loadDraft, saveDraft, clearResult, type Draft } from '../lib/results'
@@ -66,21 +66,21 @@ export default function KnockoutScreen({ tournament }: { tournament: Tournament 
     <div>
       <div className="mb-4 flex items-center justify-between">
         <div className="text-sm text-muted">{matches.length ? `Starts at ${roundName(1, roundCount(bracketSize(inBracket.size || teams.length)))}` : ''}</div>
-        <button className="btn" disabled={!canBuild} onClick={generate}>
+        {!isViewer && <button className="btn" disabled={!canBuild} onClick={generate}>
           {matches.length ? 'Rebuild' : isGroups || isLeagueKo ? 'Create playoffs' : 'Draw bracket'}
-        </button>
+        </button>}
       </div>
-      {isGroups && !groupsReady && !matches.length && (
+      {!isViewer && isGroups && !groupsReady && !matches.length && (
         <p className="mb-4 text-center text-muted">
           {groupMatches.length ? `Finish the group stage first — ${groupsLeft} match${groupsLeft === 1 ? '' : 'es'} left.` : 'Draw the groups first (Groups tab).'}
         </p>
       )}
-      {isLeagueKo && !leagueReady && !matches.length && (
+      {!isViewer && isLeagueKo && !leagueReady && !matches.length && (
         <p className="mb-4 text-center text-muted">
           {leagueMatches.length ? `Finish the league first — ${leagueLeft} match${leagueLeft === 1 ? '' : 'es'} left.` : 'Generate the league fixtures first (Fixtures tab).'}
         </p>
       )}
-      {!isGroups && !isLeagueKo && teams.length < 2 && <p className="text-center text-muted">Add at least 2 teams first.</p>}
+      {!isViewer && !isGroups && !isLeagueKo && teams.length < 2 && <p className="text-center text-muted">Add at least 2 teams first.</p>}
       {teamsChanged && <p className="mb-3 rounded-xl border border-bad p-3 text-sm text-bad">Teams changed since the draw. Tap Redraw to rebuild the bracket.</p>}
 
       {champion && byId.get(champion) && (
@@ -129,7 +129,7 @@ function TieCard({ ms, byId, onOpen }: { ms: Match[]; byId: Map<number, Team>; o
   ]
   const anyScore = ms.some((m) => m.homeScore !== undefined)
   return (
-    <button disabled={!ready} onClick={onOpen} className="card w-full overflow-hidden text-left disabled:opacity-70">
+    <button disabled={!ready || isViewer} onClick={onOpen} className="card w-full overflow-hidden text-left disabled:opacity-70">
       {ms[0].third && <div className="title border-b border-line bg-card2 px-2 py-1 text-center text-[10px] text-muted">Third place</div>}
       {rows.map((row, i) => {
         const team = row.id ? byId.get(row.id) : undefined

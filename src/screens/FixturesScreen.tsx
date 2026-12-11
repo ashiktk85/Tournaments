@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../lib/db'
+import { db, isViewer } from '../lib/db'
 import { generateLeague } from '../lib/fixtures'
 import { RoundList, ScoreSheet } from '../components/MatchParts'
 import type { Match, Tournament } from '../lib/types'
@@ -33,10 +33,10 @@ export default function FixturesScreen({ tournament }: { tournament: Tournament 
     <div>
       <div className="mb-4 flex items-center justify-between">
         <div className="text-sm text-muted">{matches.length ? `${done}/${matches.length} played` : 'No fixtures yet'}</div>
-        <button className="btn" disabled={teams.length < 2} onClick={generate}>{matches.length ? 'Regenerate' : 'Generate fixtures'}</button>
+        {!isViewer && <button className="btn" disabled={teams.length < 2} onClick={generate}>{matches.length ? 'Regenerate' : 'Generate fixtures'}</button>}
       </div>
-      {teams.length < 2 && <p className="text-center text-muted">Add at least 2 teams first.</p>}
-      {teamsChanged && <p className="mb-3 rounded-xl border border-bad p-3 text-sm text-bad">A team was added since the fixtures were made. Tap Regenerate to include it.</p>}
+      {!isViewer && teams.length < 2 && <p className="text-center text-muted">Add at least 2 teams first.</p>}
+      {!isViewer && teamsChanged && <p className="mb-3 rounded-xl border border-bad p-3 text-sm text-bad">A team was added since the fixtures were made. Tap Regenerate to include it.</p>}
 
       <RoundList matches={matches} teams={teams} byId={byId} onEdit={setEditing} />
       {editing && <ScoreSheet m={editing} home={byId.get(editing.homeId!)!} away={byId.get(editing.awayId!)!} onClose={() => setEditing(null)} />}

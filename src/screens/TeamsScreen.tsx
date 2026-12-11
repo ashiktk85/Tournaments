@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../lib/db'
+import { db, isViewer } from '../lib/db'
 import { shrinkImage } from '../lib/image'
 import Logo from '../components/Logo'
 import type { Team } from '../lib/types'
@@ -13,7 +13,7 @@ export default function TeamsScreen({ tournamentId }: { tournamentId: number }) 
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="title text-lg">Teams <span className="text-muted">({teams?.length ?? 0})</span></h2>
-        <button className="btn" onClick={() => setEditing('new')}>+ Team</button>
+        {!isViewer && <button className="btn" onClick={() => setEditing('new')}>+ Team</button>}
       </div>
 
       {teams?.length === 0 && <p className="mt-12 text-center text-muted">Add at least 2 teams to get started.</p>}
@@ -21,7 +21,7 @@ export default function TeamsScreen({ tournamentId }: { tournamentId: number }) 
       <ul className="space-y-2">
         {teams?.map((t) => (
           <li key={t.id}>
-            <button onClick={() => setEditing(t)} className="card flex w-full items-center gap-3 p-3 text-left">
+            <button disabled={isViewer} onClick={() => setEditing(t)} className="card flex w-full items-center gap-3 p-3 text-left">
               <Logo blob={t.logo} name={t.shortName || t.name} />
               <div className="flex-1">
                 <div className="font-medium">{t.name}</div>
