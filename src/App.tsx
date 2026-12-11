@@ -9,11 +9,25 @@ import TableScreen from './screens/TableScreen'
 import KnockoutScreen from './screens/KnockoutScreen'
 import ScorersScreen from './screens/ScorersScreen'
 import GroupsScreen from './screens/GroupsScreen'
+import BackupScreen from './screens/BackupScreen'
+import { cloudBackupAll, isDirty } from './lib/backup'
+import { supabase } from './lib/supabase'
 
 export default function App() {
   const [openId, setOpenId] = useState<number | null>(null)
   const [theme, setTheme] = useState<Theme>(getTheme())
+  const [showBackup, setShowBackup] = useState(false)
   useEffect(() => { requestPersistence() }, [])
+  // back up changes when the app goes to the background
+  useEffect(() => {
+    const onHide = async () => {
+      if (document.visibilityState !== 'hidden' || !supabase || !isDirty()) return
+      const { data } = await supabase.auth.getSession()
+      if (data.session) cloudBackupAll().catch(() => {})
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [])
   useEffect(() => { applyTheme(theme) }, [theme])
 
   const toggle = () => setTheme(theme === 'ucl' ? 'pl' : 'ucl')
@@ -23,10 +37,14 @@ export default function App() {
       <header className="mb-5 flex items-center justify-between">
         {openId === null ? <div className="title text-2xl">⚽ Tournaments</div>
           : <button onClick={() => setOpenId(null)} className="title text-accent">‹ All</button>}
+        <div className="flex items-center gap-2">
+        <button onClick={() => setShowBackup(true)} aria-label="Backup" className="rounded-full border border-line px-3 py-1 text-xs uppercase text-muted">Backup</button>
         <button onClick={toggle} className="rounded-full border border-line px-3 py-1 text-xs font-medium uppercase text-muted">
           {theme === 'ucl' ? 'Champions' : 'Premier'}
         </button>
+        </div>
       </header>
+      {showBackup && <BackupScreen onClose={() => setShowBackup(false)} />}
       {openId === null ? <TournamentList onOpen={setOpenId} /> : <TournamentHome id={openId} />}
     </div>
   )

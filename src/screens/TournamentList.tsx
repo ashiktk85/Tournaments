@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, deleteTournament } from '../lib/db'
+import { db } from '../lib/db'
+import { removeEverywhere } from '../lib/backup'
 import type { Mode, Tournament } from '../lib/types'
 
 const MODES: { value: Mode; label: string; desc: string }[] = [
@@ -33,7 +34,7 @@ export default function TournamentList({ onOpen }: { onOpen: (id: number) => voi
             <button
               className="px-2 text-muted"
               aria-label="Delete"
-              onClick={() => confirm(`Delete “${t.name}”?`) && deleteTournament(t.id!)}
+              onClick={() => confirm(`Delete “${t.name}”?`) && removeEverywhere(t)}
             >🗑</button>
           </li>
         ))}

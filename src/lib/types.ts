@@ -8,6 +8,7 @@ export interface Tournament {
   pointsWin: number
   pointsDraw: number
   pointsLoss: number
+  cloudId?: string
   groupCount?: number
   playoffTeams?: number
   koLegs?: 1 | 2

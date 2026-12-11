@@ -22,6 +22,13 @@ class AppDB extends Dexie {
 
 export const db = new AppDB()
 
+// remember that something changed since the last cloud backup
+for (const t of [db.tournaments, db.teams, db.players, db.matches, db.goals]) {
+  t.hook('creating', () => { localStorage.setItem('dirty', '1') })
+  t.hook('updating', () => { localStorage.setItem('dirty', '1') })
+  t.hook('deleting', () => { localStorage.setItem('dirty', '1') })
+}
+
 // Ask iOS not to evict our data
 export async function requestPersistence() {
   try { await navigator.storage?.persist?.() } catch { /* ignore */ }
