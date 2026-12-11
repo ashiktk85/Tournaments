@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* Champions League: midnight navy + starball cyan */
+:root, [data-theme="ucl"] {
+  --bg: #040a24;
+  --bg2: #0a1a5c;
+  --card: #0d1b4d;
+  --card2: #13266b;
+  --line: #2a3f8f;
+  --text: #f4f7ff;
+  --muted: #8fa3d9;
+  --accent: #5ee3ff;
+  --accent-ink: #031030;
+  --good: #3ddc97;
+  --bad: #ff4d6d;
+}
+/* Premier League: royal purple + electric green */
+[data-theme="pl"] {
+  --bg: #1d0021;
+  --bg2: #4a0a54;
+  --card: #38003c;
+  --card2: #4e0f55;
+  --line: #7a2a85;
+  --text: #ffffff;
+  --muted: #c9a3d0;
+  --accent: #00ff85;
+  --accent-ink: #1d0021;
+  --good: #00ff85;
+  --bad: #e90052;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card2: var(--card2);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  color: var(--text);
+  background: radial-gradient(120% 60% at 50% 0%, var(--bg2) 0%, var(--bg) 60%) fixed;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  font-family: "Inter Variable", -apple-system, system-ui, sans-serif;
+  font-weight: 400;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  -webkit-tap-highlight-color: transparent;
+}
+.title { font-family: "Barlow Condensed", "Inter Variable", sans-serif; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.btn { background: var(--accent); color: var(--accent-ink); font-family: "Barlow Condensed", "Inter Variable", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 1rem; border-radius: 9999px; padding: .55rem 1.3rem; }
+.btn:disabled { opacity: .4; }
+.input { width: 100%; background: var(--card2); border: 1px solid var(--line); border-radius: .75rem; padding: .75rem; font-size: 16px; outline: none; color: var(--text); }
+.input:focus { border-color: var(--accent); }
+.card { background: linear-gradient(135deg, var(--card), var(--card2)); border: 1px solid var(--line); border-radius: 1rem; }

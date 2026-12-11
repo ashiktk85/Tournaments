@@ -1,0 +1,62 @@
+import { useEffect, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db, requestPersistence } from './lib/db'
+import { applyTheme, getTheme, type Theme } from './lib/theme'
+import TournamentList from './screens/TournamentList'
+import TeamsScreen from './screens/TeamsScreen'
+import FixturesScreen from './screens/FixturesScreen'
+import TableScreen from './screens/TableScreen'
+import KnockoutScreen from './screens/KnockoutScreen'
+import ScorersScreen from './screens/ScorersScreen'
+import GroupsScreen from './screens/GroupsScreen'
+
+export default function App() {
+  const [openId, setOpenId] = useState<number | null>(null)
+  const [theme, setTheme] = useState<Theme>(getTheme())
+  useEffect(() => { requestPersistence() }, [])
+  useEffect(() => { applyTheme(theme) }, [theme])
+
+  const toggle = () => setTheme(theme === 'ucl' ? 'pl' : 'ucl')
+
+  return (
+    <div className="mx-auto max-w-xl p-4">
+      <header className="mb-5 flex items-center justify-between">
+        {openId === null ? <div className="title text-2xl">⚽ Tournaments</div>
+          : <button onClick={() => setOpenId(null)} className="title text-accent">‹ All</button>}
+        <button onClick={toggle} className="rounded-full border border-line px-3 py-1 text-xs font-medium uppercase text-muted">
+          {theme === 'ucl' ? 'Champions' : 'Premier'}
+        </button>
+      </header>
+      {openId === null ? <TournamentList onOpen={setOpenId} /> : <TournamentHome id={openId} />}
+    </div>
+  )
+}
+
+type Tab = 'Teams' | 'Groups' | 'Fixtures' | 'Bracket' | 'Table' | 'Scorers'
+
+function TournamentHome({ id }: { id: number }) {
+  const t = useLiveQuery(() => db.tournaments.get(id), [id])
+  const [tab, setTab] = useState<Tab>('Teams')
+  const tabs: Tab[] = t?.mode === 'knockout' ? ['Teams', 'Bracket', 'Scorers']
+    : t?.mode === 'leagueko' ? ['Teams', 'Fixtures', 'Table', 'Bracket', 'Scorers']
+    : t?.mode === 'groups' ? ['Teams', 'Groups', 'Bracket', 'Scorers']
+    : ['Teams', 'Fixtures', 'Table', 'Scorers']
+  return (
+    <div>
+      <h1 className="title mb-4 text-2xl">{t?.name}</h1>
+      <nav className="mb-5 flex rounded-full border border-line bg-card p-1">
+        {tabs.map((x) => (
+          <button key={x} onClick={() => setTab(x)}
+            className={`title flex-1 rounded-full py-2 text-sm ${tab === x ? 'bg-accent text-accent-ink' : 'text-muted'}`}>{x}</button>
+        ))}
+      </nav>
+      {!t ? null
+        : tab === 'Teams' ? <TeamsScreen tournamentId={id} />
+        : tab === 'Groups' ? <GroupsScreen tournament={t} />
+        : tab === 'Fixtures' ? <FixturesScreen tournament={t} />
+        : tab === 'Bracket' ? <KnockoutScreen tournament={t} />
+        : tab === 'Table' ? <TableScreen tournament={t} />
+        : <ScorersScreen tournament={t} />}
+    </div>
+  )
+}
