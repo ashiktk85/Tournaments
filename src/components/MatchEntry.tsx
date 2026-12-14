@@ -22,7 +22,7 @@ export default function MatchEntry({ home, away, draft, onChange }: {
     <div className="grid grid-cols-2 gap-3">
       {([['home', home], ['away', away]] as [Side, Team][]).map(([side, team]) => (
         <div key={side} className="flex flex-col items-center gap-2">
-          <Logo blob={team.logo} name={team.shortName} size={48} />
+          <Logo src={team.logo} name={team.shortName} size={48} />
           <div className="title text-sm">{team.shortName}</div>
           <div className="flex items-center gap-2">
             <button className="h-11 w-11 rounded-full border border-line text-2xl" onClick={() => draft[side].length && removeAt(side, draft[side].length - 1)}>−</button>
@@ -63,7 +63,7 @@ function PlayerPicker({ team, players, onPick, onClose }: {
           {players.map((p) => (
             <li key={p.id}>
               <button className="card flex w-full items-center gap-3 p-2 text-left" onClick={() => onPick(p.id!)}>
-                <Logo blob={p.photo} name={p.name} size={44} cover />
+                <Logo src={p.photo} name={p.name} size={44} cover />
                 <span className="flex-1 font-medium">{p.name}</span>
                 <span className="font-medium text-accent">{p.number ?? ''}</span>
               </button>

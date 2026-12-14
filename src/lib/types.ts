@@ -24,7 +24,7 @@ export interface Team {
   name: string
   shortName: string
   group?: string
-  logo?: Blob
+  logo?: string
 }
 
 export interface Player {
@@ -32,7 +32,7 @@ export interface Player {
   teamId: number
   name: string
   number?: number
-  photo?: Blob
+  photo?: string
 }
 
 export interface Match {

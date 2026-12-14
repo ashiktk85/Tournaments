@@ -48,3 +48,24 @@ export async function deleteTournament(id: number) {
     await db.tournaments.delete(id)
   })
 }
+
+const blobToData = (b: Blob) =>
+  new Promise<string | undefined>((res) => {
+    if (!b.size) return res(undefined)           // already-lost blob
+    const r = new FileReader()
+    r.onload = () => res(r.result as string)
+    r.onerror = () => res(undefined)
+    r.readAsDataURL(b)
+  })
+
+/** Older versions saved images as Blobs. Convert them to strings (once, on startup). */
+export async function migrateImages() {
+  try {
+    for (const t of await db.teams.toArray()) {
+      if (t.logo && typeof t.logo !== 'string') await db.teams.update(t.id!, { logo: await blobToData(t.logo as unknown as Blob) })
+    }
+    for (const p of await db.players.toArray()) {
+      if (p.photo && typeof p.photo !== 'string') await db.players.update(p.id!, { photo: await blobToData(p.photo as unknown as Blob) })
+    }
+  } catch { /* never block startup */ }
+}

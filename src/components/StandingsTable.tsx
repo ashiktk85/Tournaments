@@ -25,7 +25,7 @@ export default function StandingsTable({ rows, qualify = 0 }: { rows: Row[]; qua
                 <td className="py-2 pl-3 text-left text-[11px] text-muted">{i + 1}</td>
                 <td className="py-2">
                   <div className="flex items-center gap-2 text-left">
-                    <Logo blob={r.team.logo} name={r.team.shortName} size={22} />
+                    <Logo src={r.team.logo} name={r.team.shortName} size={22} />
                     <span className="max-w-[7.5rem] truncate font-medium">{r.team.name}</span>
                   </div>
                 </td>

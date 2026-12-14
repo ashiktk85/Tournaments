@@ -86,7 +86,7 @@ export default function KnockoutScreen({ tournament }: { tournament: Tournament 
       {champion && byId.get(champion) && (
         <div className="card mb-5 flex flex-col items-center gap-2 p-5 text-center">
           <div className="title text-sm text-muted">🏆 Champions</div>
-          <Logo blob={byId.get(champion)!.logo} name={byId.get(champion)!.shortName} size={72} />
+          <Logo src={byId.get(champion)!.logo} name={byId.get(champion)!.shortName} size={72} />
           <div className="title text-xl">{byId.get(champion)!.name}</div>
         </div>
       )}
@@ -137,7 +137,7 @@ function TieCard({ ms, byId, onOpen }: { ms: Match[]; byId: Map<number, Team>; o
         const lost = res.winner !== null && res.winner !== row.id
         return (
           <div key={i} className={`flex items-center gap-2 px-2 py-2 ${i === 0 ? 'border-b border-line' : ''} ${lost ? 'opacity-45' : ''} ${won ? 'bg-accent/15' : ''}`}>
-            {team ? <Logo blob={team.logo} name={team.shortName} size={26} /> : <div className="h-[26px] w-[26px] rounded-full border border-dashed border-line" />}
+            {team ? <Logo src={team.logo} name={team.shortName} size={26} /> : <div className="h-[26px] w-[26px] rounded-full border border-dashed border-line" />}
             <span className={`flex-1 truncate text-sm ${won ? 'font-semibold' : 'font-medium'}`}>
               {team ? team.shortName : bye && i === 1 ? 'BYE' : 'TBD'}
             </span>

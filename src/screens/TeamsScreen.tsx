@@ -22,7 +22,7 @@ export default function TeamsScreen({ tournamentId }: { tournamentId: number }) 
         {teams?.map((t) => (
           <li key={t.id}>
             <button disabled={isViewer} onClick={() => setEditing(t)} className="card flex w-full items-center gap-3 p-3 text-left">
-              <Logo blob={t.logo} name={t.shortName || t.name} />
+              <Logo src={t.logo} name={t.shortName || t.name} />
               <div className="flex-1">
                 <div className="font-medium">{t.name}</div>
                 <PlayerCount teamId={t.id!} />
@@ -49,12 +49,12 @@ function PlayerCount({ teamId }: { teamId: number }) {
   return <div className="text-sm text-muted">{n ?? 0} players</div>
 }
 
-interface DraftPlayer { id?: number; name: string; number?: number; photo?: Blob }
+interface DraftPlayer { id?: number; name: string; number?: number; photo?: string }
 
-function PhotoButton({ blob, name, size, onPick }: { blob?: Blob; name: string; size: number; onPick: (b: Blob) => void }) {
+function PhotoButton({ blob, name, size, onPick }: { blob?: string; name: string; size: number; onPick: (b: string) => void }) {
   return (
     <label className="relative shrink-0 cursor-pointer">
-      <Logo blob={blob} name={name || '📷'} size={size} cover />
+      <Logo src={blob} name={name || '📷'} size={size} cover />
       <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] text-accent-ink">📷</span>
       <input type="file" accept="image/*" hidden onChange={async (e) => {
         const f = e.target.files?.[0]
@@ -68,11 +68,11 @@ function PhotoButton({ blob, name, size, onPick }: { blob?: Blob; name: string; 
 function TeamSheet({ tournamentId, team, onClose }: { tournamentId: number; team?: Team; onClose: () => void }) {
   const [name, setName] = useState(team?.name ?? '')
   const [shortName, setShortName] = useState(team?.shortName ?? '')
-  const [logo, setLogo] = useState<Blob | undefined>(team?.logo)
+  const [logo, setLogo] = useState<string | undefined>(team?.logo)
   const [players, setPlayers] = useState<DraftPlayer[]>([])
   const [pName, setPName] = useState('')
   const [pNum, setPNum] = useState('')
-  const [pPhoto, setPPhoto] = useState<Blob | undefined>()
+  const [pPhoto, setPPhoto] = useState<string | undefined>()
 
   useEffect(() => {
     if (!team) return
@@ -130,7 +130,7 @@ function TeamSheet({ tournamentId, team, onClose }: { tournamentId: number; team
         <h2 className="title mb-4 text-xl">{team ? 'Edit team' : 'New team'}</h2>
 
         <div className="mb-4 flex items-center gap-4">
-          <Logo blob={logo} name={shortName || name || '?'} size={72} />
+          <Logo src={logo} name={shortName || name || '?'} size={72} />
           <label className="btn cursor-pointer text-sm">
             {logo ? 'Change logo' : 'Upload logo'}
             <input type="file" accept="image/*" hidden onChange={async (e) => {

@@ -5,5 +5,7 @@ import '@fontsource/barlow-condensed/500.css'
 import '@fontsource/barlow-condensed/600.css'
 import './index.css'
 import App from './App'
+import { migrateImages } from './lib/db'
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+migrateImages().finally(() =>
+  createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>))

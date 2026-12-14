@@ -17,13 +17,13 @@ export function MatchRow({ m, home, away, onClick }: { m: Match; home?: Team; aw
   return (
     <button onClick={onClick} className="card grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 p-3">
       <div className="flex items-center justify-end gap-2 text-right">
-        <span className="font-medium">{home?.shortName}</span><Logo blob={home?.logo} name={home?.shortName ?? ''} size={32} />
+        <span className="font-medium">{home?.shortName}</span><Logo src={home?.logo} name={home?.shortName ?? ''} size={32} />
       </div>
       <div className={`min-w-16 rounded-lg px-3 py-1 text-center font-semibold ${played ? 'bg-accent text-accent-ink' : 'bg-card2 text-muted'}`}>
         {played ? `${m.homeScore} - ${m.awayScore}` : 'vs'}
       </div>
       <div className="flex items-center gap-2">
-        <Logo blob={away?.logo} name={away?.shortName ?? ''} size={32} /><span className="font-medium">{away?.shortName}</span>
+        <Logo src={away?.logo} name={away?.shortName ?? ''} size={32} /><span className="font-medium">{away?.shortName}</span>
       </div>
     </button>
   )

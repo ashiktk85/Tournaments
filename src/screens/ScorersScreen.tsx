@@ -51,10 +51,10 @@ export default function ScorersScreen({ tournament }: { tournament: Tournament }
     <div>
       <div className="card mb-5 flex flex-col items-center gap-2 p-5 text-center">
         <div className="title text-[11px] tracking-[0.25em] text-muted">Golden Boot</div>
-        <StoryRing rank={1} size={104}><Logo blob={top.p.photo} name={top.p.name} size={104} cover /></StoryRing>
+        <StoryRing rank={1} size={104}><Logo src={top.p.photo} name={top.p.name} size={104} cover /></StoryRing>
         <div className="title text-lg">{top.p.name}</div>
         <div className="flex items-center gap-1.5 text-xs text-muted">
-          {top.team && <Logo blob={top.team.logo} name={top.team.shortName} size={16} />}{top.team?.name}
+          {top.team && <Logo src={top.team.logo} name={top.team.shortName} size={16} />}{top.team?.name}
         </div>
         <div className="mt-1 text-4xl font-semibold leading-none">{top.goals}</div>
         <div className="title text-[10px] text-muted">{top.goals === 1 ? 'goal' : 'goals'}</div>
@@ -76,13 +76,13 @@ export default function ScorersScreen({ tournament }: { tournament: Tournament }
                 <td className="py-1.5 pl-3 text-[11px] text-muted">{r.rank}</td>
                 <td className="py-1.5">
                   <div className="flex items-center gap-2.5">
-                    <StoryRing rank={r.rank} size={38}><Logo blob={r.p.photo} name={r.p.name} size={38} cover /></StoryRing>
+                    <StoryRing rank={r.rank} size={38}><Logo src={r.p.photo} name={r.p.name} size={38} cover /></StoryRing>
                     <span className="font-medium">{r.p.name}</span>
                   </div>
                 </td>
                 <td className="py-1.5">
                   <div className="flex items-center gap-1.5">
-                    {r.team && <Logo blob={r.team.logo} name={r.team.shortName} size={20} />}
+                    {r.team && <Logo src={r.team.logo} name={r.team.shortName} size={20} />}
                     <span className="text-muted">{r.team?.shortName}</span>
                   </div>
                 </td>
